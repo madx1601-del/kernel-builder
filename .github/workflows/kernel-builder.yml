@@ -10,7 +10,7 @@ on:
       kernel_branch:
         description: 'Kernel branch to build (leave empty for default branch)'
         required: false
-        default: 'metis_re'
+        default: 'walt_uclamp_oldMetisFoneUI8'
 
 jobs:
   build:
@@ -67,7 +67,7 @@ jobs:
       run: |
         BRANCH="${{ github.event.inputs.kernel_branch }}"
         if [ -z "$BRANCH" ]; then
-          BRANCH="metis_re"
+          BRANCH="walt_uclamp_oldMetisFoneUI8"
         fi
         echo "Building branch: $BRANCH"
         REPO_URL="https://x-access-token:${GH_TOKEN}@github.com/MaDxCRaZY/vega_kernel_pipa.git"
@@ -106,6 +106,7 @@ jobs:
         
         echo "Cloning AnyKernel3 for packing kernel..."
         git clone https://github.com/CuriousNom/AnyKernel3 -b pipa-n0 --single-branch --depth=1 anykernel
+        python3 -c 'import pathlib; p = pathlib.Path("anykernel/anykernel.sh"); s = p.read_text(); t = "split_boot\nflash_boot"; assert t in s; p.write_text(s.replace(t, "split_boot\npatch_cmdline \"cgroup_disable=pressure\" \"\";\npatch_cmdline \"cgroup_disable=pressure\" \"\";\nflash_boot", 1))'
         
         echo "Building for PIPA..."
         make $MAKE_ARGS pipa_defconfig
