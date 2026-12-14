@@ -106,7 +106,7 @@ jobs:
         
         echo "Cloning AnyKernel3 for packing kernel..."
         git clone https://github.com/CuriousNom/AnyKernel3 -b pipa-n0 --single-branch --depth=1 anykernel
-        python3 -c 'import pathlib; p = pathlib.Path("anykernel/anykernel.sh"); s = p.read_text(); t = "split_boot\nflash_boot"; assert t in s; p.write_text(s.replace(t, "split_boot\npatch_cmdline \"cgroup_disable=pressure\" \"\";\npatch_cmdline \"cgroup_disable=pressure\" \"\";\nflash_boot", 1))'
+        python3 -c 'import pathlib; p = pathlib.Path("anykernel/anykernel.sh"); s = p.read_text(); t = "split_boot\nflash_boot"; assert s.count(t) >= 2; p.write_text(s.replace(t, "split_boot\npatch_cmdline \"cgroup_disable=pressure\" \"\";\npatch_cmdline \"cgroup_disable=pressure\" \"\";\nflash_boot"))'
         
         echo "Building for PIPA..."
         make $MAKE_ARGS pipa_defconfig
