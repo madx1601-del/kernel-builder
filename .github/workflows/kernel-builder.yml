@@ -60,7 +60,10 @@ jobs:
         clang --version
         llvm-objdump --version
         ld.lld --version
-    
+
+    - name: Checkout builder repo (AnyKernel3)
+      uses: actions/checkout@v4
+
     - name: Clone kernel source
       env:
         GH_TOKEN: ${{ secrets.GH_TOKEN }}
@@ -104,9 +107,9 @@ jobs:
         rm -rf out/
         rm -rf error.log
         
-        echo "Cloning AnyKernel3 for packing kernel..."
-        git clone https://github.com/CuriousNom/AnyKernel3 -b pipa-n0 --single-branch --depth=1 anykernel
-        python3 -c 'import pathlib; p = pathlib.Path("anykernel/anykernel.sh"); s = p.read_text(); t = "split_boot\nflash_boot"; assert s.count(t) >= 2; p.write_text(s.replace(t, "split_boot\npatch_cmdline \"cgroup_disable=pressure\" \"\";\npatch_cmdline \"cgroup_disable=pressure\" \"\";\nflash_boot"))'
+        echo "Copying vendored AnyKernel3 for packing kernel..."
+        rm -rf anykernel
+        cp -r ../anykernel anykernel
         
         echo "Building for PIPA..."
         make $MAKE_ARGS pipa_defconfig
